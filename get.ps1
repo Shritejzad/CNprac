@@ -1,4 +1,4 @@
-
+$ProgressPreference = 'SilentlyContinue'
 $ErrorActionPreference = "Stop"
 
 $repo = "https://codeload.github.com/Shritejzad/CNprac/zip/refs/heads/main"
