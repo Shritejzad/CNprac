@@ -10,6 +10,7 @@ $map = @{
     "2"  = @("CNASS2")
     "3"  = @("hamming.cpp")
     "4"  = @("crc.cpp")
+    "5" = @("CNASS5")
     "6"  = @("gobackn.cpp")
     "7"  = @("selectiverepeat.cpp")
     "8"  = @("CNASS8OSPF")
