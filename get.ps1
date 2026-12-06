@@ -1,3 +1,4 @@
+
 $ErrorActionPreference = "Stop"
 
 $repo = "https://codeload.github.com/Shritejzad/CNprac/zip/refs/heads/main"
@@ -24,29 +25,42 @@ $map = @{
     "19" = @("CNASS19")
 }
 
-$n = Read-Host "Enter assignment number (1-19)"
+$n = Read-Host "Enter assignment number (5 and 14 are unavailable)"
+
 if (-not $map.ContainsKey($n)) {
-    Write-Host "That assignment is not available in this repository."
+    Write-Host "Assignment unavailable."
     exit
 }
 
 Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
-New-Item $temp -ItemType Directory | Out-Null
+New-Item -ItemType Directory -Path $temp | Out-Null
 
-Write-Host "Downloading assignment files..."
-Invoke-WebRequest $repo -OutFile $zip
-Expand-Archive $zip -DestinationPath $temp
+Write-Host "Downloading assignment..."
+
+Invoke-WebRequest -Uri $repo -OutFile $zip
+Expand-Archive -Path $zip -DestinationPath $temp -Force
+
 $root = Join-Path $temp "CNprac-main"
+$dest = Join-Path (Get-Location).Path ("Assignment_{0:D2}" -f [int]$n)
 
-$dest = Join-Path (Get-Location) ("Assignment_{0:D2}" -f [int]$n)
-New-Item $dest -ItemType Directory -Force | Out-Null
+New-Item -ItemType Directory -Path $dest -Force | Out-Null
 
 foreach ($item in $map[$n]) {
     $source = Join-Path $root $item
+
     if (-not (Test-Path $source)) {
-        throw "Repository file or folder missing: $item"
+        throw "Repository item missing: $item"
     }
-    Copy-Item $source $dest -Recurse -Force
+
+    if (Test-Path $source -PathType Container) {
+        Get-ChildItem -LiteralPath $source | Copy-Item -Destination $dest -Recurse -Force
+    }
+    else {
+        Copy-Item -Path $source -Destination $dest -Force
+    }
 }
 
-Write-Host "Downloaded successfully to: $dest"
+Write-Host ""
+Write-Host "Assignment downloaded successfully!"
+Write-Host "Location: $dest"
+
