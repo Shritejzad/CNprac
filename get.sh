@@ -15,6 +15,7 @@ case "$N" in
   3) ITEMS=("hamming.cpp") ;;
   4) ITEMS=("crc.cpp") ;;
   6) ITEMS=("gobackn.cpp") ;;
+  5) ITEMS=("onebitarq.cpp") ;;
   7) ITEMS=("selectiverepeat.cpp") ;;
   8) ITEMS=("CNASS8OSPF") ;;
   9) ITEMS=("CNASS9RIP") ;;
