@@ -1,3 +1,4 @@
+
 #!/bin/bash
 set -e
 
@@ -6,7 +7,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 echo "Available assignments: 1-19 (except 5 and 14)"
-read -p "Enter assignment number: " N
+read -r -p "Enter assignment number: " N
 
 case "$N" in
   1) ITEMS=("lineencoding.cpp") ;;
@@ -29,25 +30,30 @@ case "$N" in
   *) echo "Assignment unavailable."; exit 1 ;;
 esac
 
-echo "Downloading repository..."
+echo "Downloading assignment..."
+
 curl -fL "$REPO" -o "$TMP/repo.zip"
-ditto -x -k "$TMP/repo.zip" "$TMP"
+unzip -q "$TMP/repo.zip" -d "$TMP"
 
 ROOT="$TMP/CNprac-main"
 DEST="$PWD/$(printf 'Assignment_%02d' "$N")"
+
 mkdir -p "$DEST"
 
 for ITEM in "${ITEMS[@]}"; do
-  if [ ! -e "$ROOT/$ITEM" ]; then
-    echo "Missing repository item: $ITEM"
-    exit 1
-  fi
+    if [ ! -e "$ROOT/$ITEM" ]; then
+        echo "Repository item missing: $ITEM"
+        exit 1
+    fi
 
-  if [ -d "$ROOT/$ITEM" ]; then
-    cp -R "$ROOT/$ITEM/." "$DEST/"
-  else
-    cp "$ROOT/$ITEM" "$DEST/"
-  fi
+    if [ -d "$ROOT/$ITEM" ]; then
+        cp -R "$ROOT/$ITEM/." "$DEST/"
+    else
+        cp "$ROOT/$ITEM" "$DEST/"
+    fi
 done
 
-echo "Downloaded successfully to: $DEST"
+echo ""
+echo "Assignment downloaded successfully!"
+echo "Location: $DEST"
+
