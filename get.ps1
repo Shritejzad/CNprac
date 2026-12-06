@@ -26,7 +26,7 @@ $map = @{
     "19" = @("CNASS19")
 }
 
-$n = Read-Host "Enter assignment number (5 and 14 are unavailable)"
+$n = Read-Host "Enter assignment number"
 
 if (-not $map.ContainsKey($n)) {
     Write-Host "Assignment unavailable."
