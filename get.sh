@@ -6,7 +6,6 @@ REPO="https://codeload.github.com/Shritejzad/CNprac/zip/refs/heads/main"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "Available assignments: 1-19 (except 5 and 14)"
 read -r -p "Enter assignment number: " N
 
 case "$N" in
