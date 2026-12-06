@@ -1,0 +1,132 @@
+ASSIGNMENT 2 — NETWORK SETUP
+QUICK PRACTICAL NOTES
+=====================
+
+
+2(a) WIRED LAN
+--------------
+
+TOPOLOGY
+
+PC0 Fa0  ─────  Switch0 Fa0/1
+PC1 Fa0  ─────  Switch0 Fa0/2
+PC2 Fa0  ─────  Switch0 Fa0/3
+
+Cable: Copper Straight-Through
+
+PC IP SETTINGS
+
+PC0   IP: 192.168.1.1   Mask: 255.255.255.0
+PC1   IP: 192.168.1.2   Mask: 255.255.255.0
+PC2   IP: 192.168.1.3   Mask: 255.255.255.0
+
+Default gateway: Leave blank.
+Switch configuration: Not required.
+
+PING TEST (from PC0)
+
+ping 192.168.1.2
+ping 192.168.1.3
+
+
+2(a) WIRELESS LAN
+-----------------
+
+TOPOLOGY
+
+Laptop0  )))  Access Point  (((  Laptop1
+
+1. Install a WPC300N adapter in each laptop.
+2. Power off the laptop before installing the adapter.
+3. Connect both laptops to the same Wi-Fi network.
+
+ACCESS POINT SETTINGS
+
+SSID: CN_NETWORK
+Security: WPA2-PSK (if available)
+Password: 12345678
+
+LAPTOP IP SETTINGS
+
+Laptop0   IP: 192.168.1.10   Mask: 255.255.255.0
+Laptop1   IP: 192.168.1.11   Mask: 255.255.255.0
+
+PING TEST (from Laptop0)
+
+ping 192.168.1.11
+
+
+2(b) SWITCH + ROUTER
+--------------------
+
+TOPOLOGY
+
+PC0 Fa0  ─────  Switch0 Fa0/1
+PC1 Fa0  ─────  Switch0 Fa0/2
+Switch0 Gi0/1  ─────  Router0 Gi0/0
+
+Cable: Copper Straight-Through
+
+PC IP SETTINGS
+
+PC0   IP: 192.168.1.2   Mask: 255.255.255.0   Gateway: 192.168.1.1
+PC1   IP: 192.168.1.3   Mask: 255.255.255.0   Gateway: 192.168.1.1
+
+ROUTER0 CLI
+(Enter these commands in Router0 → CLI)
+
+enable
+configure terminal
+hostname Router0
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+end
+
+OPTIONAL SWITCH PORT CONFIGURATION
+(Enter these commands in Switch0 → CLI)
+
+enable
+configure terminal
+interface range fa0/1-2
+switchport mode access
+no shutdown
+end
+
+PING TEST (from PC0)
+
+ping 192.168.1.1
+ping 192.168.1.3
+
+Save the Packet Tracer project as a .pkt file.
+
+
+NETWORK COMMANDS — WINDOWS POWERSHELL
+-------------------------------------
+
+ping google.com
+pathping google.com
+ipconfig /all
+arp -a
+netstat -an
+nbtstat -n
+nslookup google.com
+route print
+tracert google.com
+
+
+UBUNTU COMMANDS
+---------------
+
+Install tools:
+
+sudo apt update
+sudo apt install net-tools dnsutils traceroute nmap
+
+Examples:
+
+ifconfig
+traceroute google.com
+nmap -sn 192.168.1.0/24
+
+Note: Use Nmap only on networks you own or have permission to test.
