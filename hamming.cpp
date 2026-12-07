@@ -1,99 +1,43 @@
 #include <iostream>
 #include <string>
-#include <algorithm>
 using namespace std;
 
 int main() {
     string data;
-    int h[13] = {0};
-
-    cout << "Enter an 8-bit ASCII code: ";
+    int h[13] = {0}, err, syn = 0, j = 0;
+    cout << "8-bit data: ";
     cin >> data;
 
-    if (data.length() != 8 ||
-        data.find_first_not_of("01") != string::npos) {
-        cout << "Invalid input! Enter exactly 8 binary bits.\n";
-        return 0;
-    }
+    // Place data bits (skip powers of 2: i & (i - 1) == 0)
+    for (int i = 1; i <= 12; i++)
+        if (i & (i - 1)) h[i] = data[j++] - '0';
 
-    // Place data bits in positions other than powers of 2
-    int j = 0;
-    for (int i = 1; i <= 12; i++) {
-        if (i != 1 && i != 2 && i != 4 && i != 8) {
-            h[i] = data[j++] - '0';
-        }
-    }
+    // Calculate parity bits
+    for (int p : {1, 2, 4, 8})
+        for (int i = 1; i <= 12; i++)
+            if ((i & p) && i != p) h[p] ^= h[i];
 
-    // Calculate even parity bits
+    cout << "Hamming Code: ";
+    for (int i = 1; i <= 12; i++) cout << h[i];
+
+    cout << "\nError pos (0=none): ";
+    cin >> err;
+    if (err > 0) h[err] ^= 1;
+
+    // Detect & fix error via syndrome
     for (int p : {1, 2, 4, 8}) {
         int parity = 0;
-        for (int i = 1; i <= 12; i++) {
-            if ((i & p) && i != p)
-                parity ^= h[i];
-        }
-        h[p] = parity;
+        for (int i = 1; i <= 12; i++)
+            if (i & p) parity ^= h[i];
+        if (parity) syn += p;
     }
 
-    cout << "\nGenerated Hamming Code: ";
+    if (syn > 0 && syn <= 12) {
+        cout << "Error at pos " << syn << " fixed!\n";
+        h[syn] ^= 1;
+    } else cout << (syn ? "Uncorrectable error!\n" : "No error.\n");
+
+    cout << "Recovered Data: ";
     for (int i = 1; i <= 12; i++)
-        cout << h[i];
-    cout << endl;
-
-    // Simulate transmission error
-    int error;
-    cout << "\nEnter error position (1-12, 0 for no error): ";
-    cin >> error;
-
-    if (error < 0 || error > 12) {
-        cout << "Invalid error position.\n";
-        return 0;
-    }
-
-    if (error != 0)
-        h[error] ^= 1;
-
-    cout << "\nReceived Code: ";
-    for (int i = 1; i <= 12; i++)
-        cout << h[i];
-
-    // Detect error using syndrome
-    int syndrome = 0;
-
-    for (int p : {1, 2, 4, 8}) {
-        int parity = 0;
-        for (int i = 1; i <= 12; i++) {
-            if (i & p)
-                parity ^= h[i];
-        }
-
-        if (parity)
-            syndrome += p;
-    }
-
-    cout << "\n\nSyndrome: " << syndrome << endl;
-
-    if (syndrome != 0 && syndrome <= 12) {
-        cout << "Error detected at position: " << syndrome;
-        h[syndrome] ^= 1;
-        cout << "\nError corrected successfully!";
-    }
-    else if (syndrome == 0) {
-        cout << "No error detected.";
-    }
-    else {
-        cout << "Error detected, but correction is not possible.";
-    }
-
-    cout << "\n\nCorrected Hamming Code: ";
-    for (int i = 1; i <= 12; i++)
-        cout << h[i];
-
-    cout << "\nRecovered ASCII Data: ";
-    for (int i = 1; i <= 12; i++) {
-        if (i != 1 && i != 2 && i != 4 && i != 8)
-            cout << h[i];
-    }
-
-    cout << endl;
-    return 0;
+        if (i & (i - 1)) cout << h[i];
 }
