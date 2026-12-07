@@ -1,76 +1,36 @@
 #include <iostream>
 #include <vector>
+#include <algorithm>
 using namespace std;
 
 int main() {
-    int totalFrames, windowSize, lostFrame;
+    int total, win, lost, base = 1;
+    cout << "Total frames, Window size, Lost frame (0=none): ";
+    cin >> total >> win >> lost;
 
-    cout << "SELECTIVE REPEAT SLIDING WINDOW PROTOCOL\n";
+    vector<bool> ack(total + 1, false);
 
-    cout << "Enter total number of frames: ";
-    cin >> totalFrames;
-
-    cout << "Enter window size: ";
-    cin >> windowSize;
-
-    cout << "Enter frame number to simulate loss (0 for none): ";
-    cin >> lostFrame;
-
-    if (totalFrames <= 0 || windowSize <= 0 ||
-        windowSize > totalFrames ||
-        lostFrame < 0 || lostFrame > totalFrames ||
-        windowSize * 2 > totalFrames + 1) {
-        cout << "Invalid input! Use a window size no greater than half the sequence space.\n";
-        return 0;
-    }
-
-    vector<bool> acknowledged(totalFrames + 1, false);
-    int base = 1;
-
-    while (base <= totalFrames) {
-        int end = min(base + windowSize - 1, totalFrames);
-
-        cout << "\nSending window: ";
+    while (base <= total) {
+        int end = min(base + win - 1, total);
+        cout << "\nWindow: ";
+        for (int i = base; i <= end; i++)
+            if (!ack[i]) cout << i << " ";
+        cout << "\n";
 
         for (int i = base; i <= end; i++) {
-            if (!acknowledged[i])
-                cout << i << " ";
+            if (ack[i]) continue;
+            cout << "Sending Frame " << i << "\n";
+            if (i == lost) cout << "Frame " << i << " lost!\n";
+            else { cout << "ACK " << i << "\n"; ack[i] = true; }
         }
 
-        cout << endl;
-
-        for (int i = base; i <= end; i++) {
-            if (acknowledged[i])
-                continue;
-
-            cout << "Sending Frame " << i << endl;
-
-            if (i == lostFrame) {
-                cout << "Frame " << i << " lost! No ACK received.\n";
-            } else {
-                cout << "ACK received for Frame " << i << endl;
-                acknowledged[i] = true;
-            }
+        if (lost >= base && lost <= end && !ack[lost]) {
+            cout << "Timeout -> Retransmitting Frame " << lost << "\nACK " << lost << "\n";
+            ack[lost] = true;
+            lost = 0;
         }
 
-        // Retransmit only the lost frame
-        if (lostFrame >= base && lostFrame <= end &&
-            !acknowledged[lostFrame]) {
-
-            cout << "\nTimeout for Frame " << lostFrame << endl;
-            cout << "Retransmitting only Frame " << lostFrame << endl;
-
-            cout << "ACK received for Frame " << lostFrame << endl;
-            acknowledged[lostFrame] = true;
-            lostFrame = 0;
-        }
-
-        while (base <= totalFrames && acknowledged[base]) {
-            base++;
-        }
+        while (base <= total && ack[base]) base++;
     }
-
-    cout << "\nAll frames transmitted successfully!\n";
-
-    return 0;
+    cout << "\nAll frames transmitted!\n";
 }
