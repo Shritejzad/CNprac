@@ -4,58 +4,25 @@ using namespace std;
 
 int main() {
     string data;
-    int choice;
-    cout << "Enter binary data: ";
-    cin >> data;
-    cout << "\nLine Encoding Techniques\n1. Unipolar NRZ\n2. Polar NRZ\n3. NRZ Inverted (NRZ-I)\n4. Bipolar Encoding (AMI)\n5. Manchester Encoding\n6. Differential Manchester Encoding\n\nEnter your choice: ";
-    cin >> choice;
-    int level = 1;
-    cout << "\nEncoded Output: ";
-    switch (choice) {
-        case 1:
-            for (char bit : data)
-                cout << (bit == '1' ? "+V " : "0 ");
-            break;
-        case 2:
-            for (char bit : data)
-                cout << (bit == '1' ? "+V " : "-V ");
-            break;
-        case 3:
-            for (char bit : data) {
-                if (bit == '1')
-                    level = -level;
-                cout << (level == 1 ? "+V " : "-V ");
-            }
-            break;
-        case 4:
-            for (char bit : data) {
-                if (bit == '1') {
-                    cout << (level == 1 ? "+V " : "-V ");
-                    level = -level;
-                } else
-                    cout << "0 ";
-            }
-            break;
-        case 5:
-            for (char bit : data) {
-                if (bit == '1')
-                    cout << "-V +V ";
-                else
-                    cout << "+V -V ";
-            }
-            break;
-        case 6:
-            for (char bit : data) {
-                if (bit == '0')
-                    level = -level;
-                cout << (level == 1 ? "+V " : "-V ");
-                level = -level;
-                cout << (level == 1 ? "+V " : "-V ");
-            }
-            break;
-        default:
-            cout << "Invalid choice!";
+    int choice, level = 1;
+    cout << "Binary data & choice (1:Unipolar 2:Polar 3:NRZ-I 4:AMI 5:Manchester 6:Diff Manchester): ";
+    cin >> data >> choice;
+
+    cout << "Output: ";
+    for (char b : data) {
+        if (choice == 1) cout << (b == '1' ? "+V " : "0 ");
+        else if (choice == 2) cout << (b == '1' ? "+V " : "-V ");
+        else if (choice == 3) {
+            if (b == '1') level = -level;
+            cout << (level > 0 ? "+V " : "-V ");
+        } else if (choice == 4) {
+            if (b == '1') { cout << (level > 0 ? "+V " : "-V "); level = -level; }
+            else cout << "0 ";
+        } else if (choice == 5) cout << (b == '1' ? "-V +V " : "+V -V ");
+        else if (choice == 6) {
+            if (b == '0') level = -level;
+            cout << (level > 0 ? "+V -V " : "-V +V ");
+            level = -level;
+        }
     }
-    cout << endl;
-    return 0;
 }
