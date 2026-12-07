@@ -12,12 +12,15 @@ int main() {
     for (int i = 1; i <= 12; i++)
         if (i & (i - 1)) h[i] = data[j++] - '0';
 
-    // Calculate parity bits
-    for (int p : {1, 2, 4, 8})
+    // Calculate and print parity bits
+    cout << "Parity bits (P1, P2, P4, P8): ";
+    for (int p : {1, 2, 4, 8}) {
         for (int i = 1; i <= 12; i++)
             if ((i & p) && i != p) h[p] ^= h[i];
+        cout << h[p] << " ";
+    }
 
-    cout << "Hamming Code: ";
+    cout << "\nHamming Code: ";
     for (int i = 1; i <= 12; i++) cout << h[i];
 
     cout << "\nError pos (0=none): ";
