@@ -47,3 +47,6 @@ int main() {
     }
     cout << "\nPackets processed: " << count << "\n";
 }
+// nslookup google.com
+// ping googe.com
+//curl https://example.com
