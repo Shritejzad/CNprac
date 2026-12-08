@@ -1,5 +1,6 @@
-$ProgressPreference = 'SilentlyContinue'
+
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 
 $repo = "https://codeload.github.com/Shritejzad/CNprac/zip/refs/heads/main"
 $temp = Join-Path $env:TEMP "CNprac_download"
@@ -10,7 +11,7 @@ $map = @{
     "2"  = @("CNASS2")
     "3"  = @("hamming.cpp")
     "4"  = @("crc.cpp")
-    "5" = @("onebitarq.cpp")
+    "5"  = @("onebitarq.cpp")
     "6"  = @("gobackn.cpp")
     "7"  = @("selectiverepeat.cpp")
     "8"  = @("CNASS8OSPF")
@@ -26,6 +27,30 @@ $map = @{
     "19" = @("CNASS19")
 }
 
+Write-Host ""
+Write-Host "=========================================="
+Write-Host "       COMPUTER NETWORKS PRACTICALS"
+Write-Host "=========================================="
+Write-Host "1.  Line Encoding"
+Write-Host "2.  Switch, Router and Wireless Networks"
+Write-Host "3.  Hamming Code"
+Write-Host "4.  CRC"
+Write-Host "5.  One-Bit ARQ"
+Write-Host "6.  Go-Back-N"
+Write-Host "7.  Selective Repeat"
+Write-Host "8.  OSPF"
+Write-Host "9.  RIP"
+Write-Host "10. TCP - Hello and File Transfer"
+Write-Host "11. TCP - Arithmetic and Trigonometric Calculator"
+Write-Host "12. TCP - Audio and Video Transfer"
+Write-Host "13. UDP - Script, Text, Audio and Video Transfer"
+Write-Host "15. Subnetting"
+Write-Host "16. DNS Lookup"
+Write-Host "17. Packet Format Analysis"
+Write-Host "18. TCP Multithreaded Chat"
+Write-Host "19. UDP Multithreaded Chat"
+Write-Host "=========================================="
+
 $n = Read-Host "Enter assignment number"
 
 if (-not $map.ContainsKey($n)) {
@@ -36,7 +61,7 @@ if (-not $map.ContainsKey($n)) {
 Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Path $temp | Out-Null
 
-Write-Host "Downloading assignment..."
+Write-Host "`nDownloading assignment..."
 
 Invoke-WebRequest -Uri $repo -OutFile $zip
 Expand-Archive -Path $zip -DestinationPath $temp -Force
@@ -54,14 +79,13 @@ foreach ($item in $map[$n]) {
     }
 
     if (Test-Path $source -PathType Container) {
-        Get-ChildItem -LiteralPath $source | Copy-Item -Destination $dest -Recurse -Force
+        Get-ChildItem -LiteralPath $source -Force |
+            Copy-Item -Destination $dest -Recurse -Force
     }
     else {
         Copy-Item -Path $source -Destination $dest -Force
     }
 }
 
-Write-Host ""
-Write-Host "Assignment downloaded successfully!"
+Write-Host "`nAssignment downloaded successfully!"
 Write-Host "Location: $dest"
-
